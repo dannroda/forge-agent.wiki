@@ -12,7 +12,7 @@ One-shot gives the agent a whole goal ("a 2-player Pong with score", "a top-down
 
 ## Starting a run
 
-1. Pick **One-shot** in the dock: the **Agent** screen opens.
+1. Pick **One-shot** in the dock: the **One-shot** screen opens.
 2. Write the goal. The editor grows with your screen, so long goals fit.
 3. Review the budgets (time, tokens, playtests) and the options:
    - **Create a git checkpoint before each One-shot task**: one commit per task on an agent branch;
@@ -35,7 +35,7 @@ Never run One-shot on a repository where you don't want new branches. To try it,
    - **Accept all** makes a final commit on `agent/<date>`. You do the merge;
    - **Report** shows what the harness measured (see below).
 
-## The Agent screen
+## The One-shot screen
 
 - **Top bar**:
   - goal and phase;
@@ -111,7 +111,7 @@ If the agent reports its plan quota (Claude Code does):
 
 - **Warning** at 75 %.
 - **Pause** at 90 %: the run pauses when the current task or turn ends, so a task isn't cut in half. If neither happens within 10 minutes, or the quota reaches 98 %, it stops the turn anyway and pauses with a `-quota` checkpoint. The banner says when it will pause.
-- **Limited**: when the limit hits, sending is blocked with a countdown, and a `cpN-quota` checkpoint saves the state. When the window resets, the run resumes on its own or waits for your confirmation (**Settings → One-shot and quota**). **Resume** tries right away.
+- **Limited**: when the limit hits, sending is blocked with a countdown, and a `cpN-quota` checkpoint saves the state. When the window resets, the run resumes on its own or waits for your confirmation (**Settings → Plan quota**). **Resume** tries right away.
 
 ### Switching accounts
 
@@ -126,7 +126,7 @@ Either way the harness restarts the agent so it picks up the new credentials, fo
 
 The run is saved in `user://` while it goes. If the editor closes or crashes:
 
-- on reopening, the run is back in the Agent screen with its activity and a notice in the chat;
+- on reopening, the run is back in the One-shot screen with its activity and a notice in the chat;
 - if it was waiting for the quota, it keeps waiting and resumes on its own at the reset time. **Resume** or **Switch account** skip the wait;
 - otherwise it's paused: **Resume** reopens the agent's session (or a new one with a summary of the plan);
 - **Stop** ends it.
