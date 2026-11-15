@@ -20,6 +20,7 @@ El One-shot le da al agente un objetivo entero ("Pong de 2 jugadores con puntaje
 3. Revisá los presupuestos (tiempo, tokens, playtests) y las opciones:
    - **Crear un checkpoint git antes de cada tarea de One-shot**: un commit por tarea en una rama del agente;
    - **Revisar el spec antes de construir**: el agente escribe primero el spec y te espera.
+   - **Modo del proyecto del constructor** (si el proyecto tiene [modos del proyecto](Modos-y-permisos#modos-del-proyecto)): el constructor solo escribe los archivos de ese modo y sigue sus instrucciones; el evaluador y QA trabajan como siempre. Lo que el modo haría preguntar (comandos de shell, tools del proyecto, otros servidores MCP) se deniega, porque en un run nadie contesta tarjetas, y una línea bajo el selector lo avisa. Verificar el juego (correr escenas, playtests, capturas) sigue andando.
 4. Arrancá. Si hay cambios sin commitear, el harness pregunta antes; esos cambios quedan en un commit "WIP" en la rama del agente, nunca en la tuya.
 
 Nunca corras un One-shot sobre un repo donde no quieras ramas nuevas. Para probarlo, `tests/make_sandbox.sh <carpeta>` arma un proyecto descartable.
@@ -37,6 +38,8 @@ Nunca corras un One-shot sobre un repo donde no quieras ramas nuevas. Para proba
    - **Revisar cambios** lista los archivos; con doble clic se ve el diff contra el inicio;
    - **Aceptar todo** hace un commit final en `agent/<fecha>`. El merge lo hacés vos;
    - **Informe** muestra lo que midió el harness (ver abajo).
+
+Los prompts que el harness le manda al agente durante un run (el objetivo, la siguiente tarea, *seguir con el objetivo*, la evaluación de QA y sus correcciones, el informe final) aparecen en el chat como líneas atenuadas con una etiqueta, por ejemplo *One-shot · siguiente tarea del plan*, no como mensajes que escribiste vos. **Ver prompt** abre el texto que recibió el agente.
 
 ## La pantalla One-shot
 
@@ -117,6 +120,8 @@ Si el agente informa la cuota de su plan (Claude Code lo hace):
 - **Pausa** al 90 %: el run se pausa al terminar la tarea o el turno en curso, para no cortar una tarea a la mitad. Si nada de eso pasa en 10 minutos, o la cuota llega al 98 %, corta el turno igual y se pausa con un checkpoint `-quota`. El banner dice cuándo va a pausar.
 - **Limitado**: al llegar al límite, el envío queda bloqueado con una cuenta regresiva, y un checkpoint `cpN-quota` guarda el estado. Cuando la ventana se reinicia, el run retoma solo o espera tu confirmación (**Settings → Cuota del plan**). **Retomar** prueba enseguida.
 
+Los umbrales se aplican a la ventana más llena que limita al modelo en uso. El límite semanal de un modelo (el de Fable, por ejemplo) solo cuenta mientras el run usa ese modelo.
+
 ### Cambiar de cuenta
 
 Si tenés otra cuenta, no hace falta esperar el reinicio. Abrí **Cambiar de cuenta** en la barra de arriba:
@@ -146,7 +151,8 @@ Cuando el run termina, **Informe** muestra lo que midió el harness, no lo que d
 - tokens y playtests;
 - tools con usos, fallas y tiempo;
 - cuántas veces falló cada verificación;
-- permisos, errores, pausas por cuota, loops, cambios de cuenta y archivos cambiados.
+- permisos, errores, pausas por cuota, loops, cambios de cuenta y archivos cambiados;
+- con un modo del proyecto para el constructor, lo que negó, como **Denegado por el modo del proyecto**.
 
 Se guarda en `user://godot_agent/oneshot/<id>.report.json` para comparar corridas, y **Copiar Markdown** lo copia.
 

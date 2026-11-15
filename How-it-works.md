@@ -33,7 +33,7 @@ The agent also gets the path of the running editor's binary, in `$GODOT` and in 
 
 The harness starts an MCP server on `127.0.0.1`, never on another interface, with a Bearer token that changes on every start. It passes the server to the agent when the session opens. If an agent can't do MCP over HTTP, a stdio bridge run by the same Godot binary relays it.
 
-Through it the agent calls the `godot.*` tools: read the scene tree, edit nodes, run the game, capture frames, read errors. See [Editor tools](Editor-tools). Each call passes through the permission policy first.
+Through it the agent calls the `godot.*` tools: read the scene tree, edit nodes, run the game, capture frames, read errors. See [Editor tools](Editor-tools). Each call passes through the permission policy first. Each tool also tells the client whether it only reads, can overwrite or delete, or reaches the internet; text from outside the harness (the game's output, scene texts, Asset Store pages) comes back inside an untrusted envelope; and a call longer than 2 seconds reports progress so the client keeps waiting. See [Editor tools → Details](Editor-tools#details).
 
 ## Keeping the editor in sync
 
@@ -58,9 +58,9 @@ Every session is saved in `user://godot_agent/sessions/` once per turn, without 
 
 - **Files**: a file one session writes in its turn (with the agent's own edit tools or with the `godot.*` tools) is off limits to the others until that turn ends. Another session that tries is rejected, with the name of the session that holds it.
 - **The game**: the session that ran the game keeps it until it stops. Another session's `run_scene` waits in line (up to a minute and a half), and the `godot.game_*` tools can't touch a game that isn't theirs.
-- **A channel between them**: `godot.sessions` shows each agent the other sessions, what they're doing, the files they hold and who has the game. `godot.session_send` leaves a message for another session, which reaches its agent as a prompt when its turn ends.
+- **A channel between them**: `godot.sessions` shows each agent the other sessions, what they're doing, the files they hold and who has the game. `godot.session_send` leaves a message for another session, which reaches its agent when its turn ends, as data and not as instructions; you approve each one, and never toward a session with more permissions.
 
-The first tab is the one that runs One-shot, Review annotations and Remote Control; the others have the Ask, Review, Build and Auto modes. Closing a tab ends its session.
+The first tab is the main session: Review annotations and Remote Control use it, and it can't be closed (with other tabs open it shows a pin; to start over, use **+ → New session**). A One-shot run opens its own tab. The other tabs have the Ask, Review, Build and Auto modes, and the project's own project modes. Closing a tab ends its session.
 
 **+** also offers **New tab in a separate copy (git worktree)**: the agent works in a copy of the project on a new branch (`agent/copy-<date>`), created next to the repo (`<repo>.godot-agent-copies/`) from your last commit, so uncommitted changes aren't in it. It doesn't touch the open editor: it edits files with its own tools and checks them with Godot headless, and the `godot.*` tools that edit the editor's project or run its game are rejected for it. When you close its tab, what it changed is committed to its branch and you choose: **Apply to the project** (as uncommitted changes, with `git apply`; if you changed the same files and it doesn't apply cleanly, the branch stays), **Keep the branch** or **Discard**. A copy without changes is removed on its own.
 
@@ -68,7 +68,7 @@ Double-click a tab to rename it (leave it empty to go back to «Session N»). Th
 
 ## The plan quota
 
-Claude Code reports the usage of your plan's windows (5 hours and weekly). The harness shows it, warns at 75 %, pauses One-shot at 90 % and, when the limit hits, blocks sending with a countdown until the window resets. It doesn't estimate the quota from tokens, doesn't call undocumented endpoints and doesn't read the agent's files. See [One-shot → quota](One-shot#plan-quota).
+Claude Code reports the usage of your plan's windows (5 hours, weekly and, if your plan has one, the weekly limit of a single model such as Fable). The harness shows it, warns at 75 %, pauses One-shot at 90 % and, when the limit hits, blocks sending with a countdown until the window resets. It doesn't estimate the quota from tokens, doesn't call undocumented endpoints and doesn't read the agent's files. See [One-shot → quota](One-shot#plan-quota).
 
 ## The Agent Log
 
@@ -80,6 +80,7 @@ The bottom panel shows everything by channel:
 - `fs`: file reads and writes through the editor;
 - `perm`: permission decisions;
 - `quota`;
-- `cmp`: completion latencies.
+- `cmp`: completion latencies;
+- `state`: a session, the game launched by `run_scene` or a One-shot run changed state in a way the harness didn't expect. The change still happens; the line names both states.
 
-Secrets are masked. It's the first place to look when something doesn't work: see [Troubleshooting](Troubleshooting).
+Secrets (the MCP server's token, the keys the agent and the MCP servers take from the environment) are masked here, and also in the chat, on the permission and error cards, in the saved session history and in the One-shot report; what the agent writes or runs keeps the real value. It's the first place to look when something doesn't work: see [Troubleshooting](Troubleshooting).

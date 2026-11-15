@@ -33,7 +33,7 @@ El agente recibe además la ruta del binario del editor abierto, en `$GODOT` y e
 
 El harness levanta un servidor MCP en `127.0.0.1` (nunca en otra interfaz), con un token Bearer que cambia en cada arranque, y se lo pasa al agente al abrir la sesión. Si un agente no soporta MCP por HTTP, un puente stdio que corre con el mismo binario de Godot hace de intermediario.
 
-Por ahí el agente llama a las tools `godot.*`: leer el árbol de la escena, editar nodos, correr el juego, capturar frames, leer errores. Ver [Herramientas del editor](Herramientas-del-editor). Cada llamada pasa antes por la política de permisos.
+Por ahí el agente llama a las tools `godot.*`: leer el árbol de la escena, editar nodos, correr el juego, capturar frames, leer errores. Ver [Herramientas del editor](Herramientas-del-editor). Cada llamada pasa antes por la política de permisos. Además, cada tool le dice al cliente si solo lee, si puede pisar o borrar, o si sale a internet; el texto de afuera del harness (la salida del juego, textos de escenas, páginas del Asset Store) vuelve dentro de un sobre no confiable; y una llamada de más de 2 segundos informa su progreso para que el cliente siga esperando. Ver [Herramientas del editor → Detalles](Herramientas-del-editor#detalles).
 
 ## El editor al día
 
@@ -58,9 +58,9 @@ Cada sesión se guarda en `user://godot_agent/sessions/` una vez por turno, sin 
 
 - **Archivos**: un archivo que una sesión escribe en su turno (con las herramientas de edición del agente o con las `godot.*`) queda fuera del alcance de las demás hasta que ese turno termina. Otra sesión que lo intente recibe un rechazo, con el nombre de la sesión que lo tiene.
 - **El juego**: la sesión que corrió el juego lo tiene hasta que se detiene. El `run_scene` de otra sesión espera en cola (hasta un minuto y medio), y las herramientas `godot.game_*` no tocan un juego ajeno.
-- **Un canal entre ellas**: `godot.sessions` le muestra a cada agente las otras sesiones, qué hacen, qué archivos tienen y quién tiene el juego. `godot.session_send` le deja un mensaje a otra sesión, que le llega a su agente como prompt cuando termina su turno.
+- **Un canal entre ellas**: `godot.sessions` le muestra a cada agente las otras sesiones, qué hacen, qué archivos tienen y quién tiene el juego. `godot.session_send` le deja un mensaje a otra sesión, que le llega a su agente cuando termina su turno, como datos y no como instrucciones; cada uno lo aprobás vos, y nunca hacia una sesión con más permisos.
 
-La primera pestaña es la que corre el One-shot, las marcas de Revisar y Remote Control; las demás tienen los modos Preguntar, Revisar, Construir y Auto. Cerrar una pestaña termina su sesión.
+La primera pestaña es la sesión principal: la usan las marcas de Revisar y Remote Control, y no se puede cerrar (con otras pestañas abiertas muestra un pin; para empezar de cero, **+ → Nueva sesión**). Un run de One-shot abre su propia pestaña. Las demás tienen los modos Preguntar, Revisar, Construir y Auto, y los modos propios del proyecto. Cerrar una pestaña termina su sesión.
 
 **+** también ofrece **Pestaña nueva en una copia aparte (git worktree)**: el agente trabaja en una copia del proyecto en una rama nueva (`agent/copy-<fecha>`), creada al lado del repo (`<repo>.godot-agent-copies/`) desde tu último commit, así que los cambios sin commitear no están. No toca el editor abierto: edita archivos con sus propias herramientas y los verifica con Godot headless, y las herramientas `godot.*` que editan el proyecto del editor o corren su juego se le rechazan. Al cerrar su pestaña, lo que cambió se commitea en su rama y elegís: **Aplicar al proyecto** (como cambios sin commitear, con `git apply`; si cambiaste los mismos archivos y no entra limpio, la rama queda), **Dejar la rama** o **Descartar**. Una copia sin cambios se borra sola.
 
@@ -68,7 +68,7 @@ Doble clic en una pestaña la renombra (vacía, vuelve a «Sesión N»). El nomb
 
 ## La cuota del plan
 
-Claude Code informa el uso de las ventanas de tu plan (5 horas y semanal). El harness lo muestra, avisa al 75 %, pausa el One-shot al 90 % y, al llegar al límite, bloquea el envío con una cuenta regresiva hasta que la ventana se reinicia. No estima la cuota con tokens, no consulta endpoints no documentados y no lee archivos del agente. Ver [One-shot → cuota](One-shot-es#cuota-del-plan).
+Claude Code informa el uso de las ventanas de tu plan (5 horas, semanal y, si tu plan lo tiene, el límite semanal de un solo modelo, como Fable). El harness lo muestra, avisa al 75 %, pausa el One-shot al 90 % y, al llegar al límite, bloquea el envío con una cuenta regresiva hasta que la ventana se reinicia. No estima la cuota con tokens, no consulta endpoints no documentados y no lee archivos del agente. Ver [One-shot → cuota](One-shot-es#cuota-del-plan).
 
 ## El Agent Log
 
@@ -80,6 +80,7 @@ El panel inferior muestra todo por canal:
 - `fs`: lecturas y escrituras por el editor;
 - `perm`: las decisiones de permisos;
 - `quota`;
-- `cmp`: las latencias del completado.
+- `cmp`: las latencias del completado;
+- `state`: una sesión, el juego que lanzó `run_scene` o un run del One-shot cambió de estado de una forma que el harness no esperaba. El cambio se aplica igual; la línea dice los dos estados.
 
-Los secretos se enmascaran. Es el primer lugar donde mirar cuando algo no anda: ver [Problemas frecuentes](Problemas-frecuentes).
+Los secretos (el token del servidor MCP, las claves que el agente y los servidores MCP toman del entorno) se enmascaran acá, y también en el chat, en las tarjetas de permiso y de error, en el historial de sesiones guardado y en el informe del One-shot; lo que el agente escribe o ejecuta conserva el valor real. Es el primer lugar donde mirar cuando algo no anda: ver [Problemas frecuentes](Problemas-frecuentes).
