@@ -17,6 +17,7 @@ El One-shot le da al agente un objetivo entero ("Pong de 2 jugadores con puntaje
 1. Elegí **One-shot** en el dock: se abre la pantalla **One-shot**.
 2. Escribí el objetivo. El editor crece con la pantalla, así que entran objetivos largos.
    - **+ Archivos de referencia…** suma archivos para que el agente siga: un documento de diseño (GDD), arte conceptual, un boceto de nivel… También podés soltarlos en el formulario desde el FileSystem. El agente los lee antes de escribir el spec y el evaluador de QA compara el juego con ellos; donde no coinciden con el objetivo, gana el objetivo. Los del proyecto se leen donde están; el resto se copia a la carpeta del run (`refs/`, hasta 50 MB cada uno).
+   - **Desde el tablero…** (en un proyecto organizado con [Scope Compass](Settings-es#scope-compass)) arranca desde una tarea o un hito del tablero: elegí uno de los abiertos (escribí para filtrar) y su título y descripción pasan a ser el objetivo, que podés seguir editando. El agente la lee con sus pasos, decisiones y documentos referenciados antes de escribir el spec, la pasa a doing, suma su plan como pasos de la tarea y los tilda mientras avanza, le vincula el spec y al terminar completa su test y sus notas y la pasa a revisión. Con un hito hace eso con cada tarea abierta que trabaja. Si la tarea tiene una etiqueta `agente:<nombre>` (o `agent:`) o un assignee, elige el agente del run: un nombre que coincide con tus agentes (el agente, su familia como `claude` o `codex`, la cuenta o su email, como en `agente:codex trabajo`) lo selecciona a la derecha, donde lo podés seguir cambiando; uno que no coincide con ninguno deja el agente como estaba y lo dice debajo del chip. Con **Otros agentes para el spec y el QA**, el agente del spec solo lee la tarea y el constructor la lleva al día. La ✕ del chip la quita.
 3. Revisá los presupuestos (tiempo, tokens, playtests) y las opciones:
    - **Crear un checkpoint git antes de cada tarea de One-shot**: un commit por tarea en una rama del agente;
    - **Revisar el spec antes de construir**: el agente escribe primero el spec y te espera.
@@ -72,7 +73,7 @@ El agente que construye tiende a ser indulgente con su propio trabajo, así que 
 
 ## Guiar al agente
 
-Cada run abre su propia pestaña en el dock, **One-shot · <objetivo>**, con el agente y la cuenta de la pestaña desde la que lo lanzaste. Lo que escribís en el chat de esa pestaña le llega al agente del run, con las imágenes y archivos que adjuntaste; las demás pestañas siguen siendo chats normales. La pestaña del run no se puede cerrar mientras corre; al terminar queda como una sesión común, para leerla o cerrarla. Si el agente está en medio de un turno, el mensaje espera:
+Cada run abre su propia pestaña en el dock, **One-shot · <objetivo>**, con el agente, la cuenta y el modelo que elegiste en el formulario. El formulario arranca con los de la pestaña activa del dock. **Modelo** ofrece el recordado para el One-shot y los que ya usaste con ese agente (o la lista entera del agente, si una pestaña tiene una sesión abierta con él), y el que elijas queda recordado para el One-shot. Con **Otros agentes para el spec y el QA**, el spec y las vueltas de QA pueden usar otro agente, cuenta o modelo: otro agente para el spec solo lo escribe, y el constructor arranca una sesión nueva desde él; otro agente o cuenta para el QA evalúa en su propio proceso, y después se retoma la sesión del constructor. Lo que escribís en el chat de esa pestaña le llega al agente del run, con las imágenes y archivos que adjuntaste; las demás pestañas siguen siendo chats normales. La pestaña del run no se puede cerrar mientras corre; al terminar queda como una sesión común, para leerla o cerrarla. Si el agente está en medio de un turno, el mensaje espera:
 
 - la actividad muestra **guía · en cola: …** y el chat lo avisa;
 - al terminar el turno sale, y la actividad muestra **guía · enviado: …**.
@@ -124,12 +125,20 @@ Los umbrales se aplican a la ventana más llena que limita al modelo en uso. El 
 
 ### Cambiar de cuenta
 
-Si tenés otra cuenta, no hace falta esperar el reinicio. Abrí **Cambiar de cuenta** en la barra de arriba:
+Si tenés otra cuenta, no hace falta esperar el reinicio. Abrí **Cambiar de cuenta** en la barra de arriba. Lista las cuentas y los agentes que configuraste en **Ajustes** y en el menú del agente del dock, con la que está en uso marcada y la última cuota vista de cada una (**62 % usado**, **agotada, se libera en 2 h**):
 
+- **otra cuenta del mismo agente**: el harness relanza el agente con esa cuenta y retoma **la misma sesión** (`session/load`), así el agente conserva su contexto. Con Claude Code, antes copia la sesión a la carpeta de esa cuenta;
+- **otro agente** (bajo **Otro agente (sesión nueva)**): pregunta antes, porque ese agente no puede cargar esta conversación. El run sigue en una sesión nueva con el resumen del plan;
 - **Iniciar sesión con otra cuenta · <método>** corre el login del agente desde el editor. Al terminar, el run sigue;
 - **Ya inicié sesión con otra cuenta (en una terminal)**: para cuando lo hiciste vos (`claude` y después `/login`).
 
-En los dos casos, el harness relanza el agente para que tome las credenciales nuevas, olvida la cuota de la cuenta anterior y retoma **la misma sesión** (`session/load`): el agente conserva su contexto.
+Cada cambio olvida la cuota de la cuenta anterior. Si el agente no puede cargar la sesión con la cuenta nueva, el run sigue en una sesión nueva con el resumen del plan.
+
+Fuera de un One-shot, el dock muestra el mismo botón **Cambiar de cuenta** al lado del anillo de la cuota cuando llegás al límite.
+
+#### Cuentas de reserva
+
+Para repartir un run largo entre varias suscripciones, activá **Ajustes → Cuota del plan → Cuando se agota una cuenta, seguir el One-shot con la siguiente cuenta del mismo agente**. Cuando el run llega al umbral de pausa o al límite del plan, no se pausa: pasa solo a la siguiente cuenta del mismo agente, en el orden del menú del agente del dock, y retoma la misma sesión. Saltea las cuentas que siguen agotadas o en el umbral. El run solo se pausa cuando no queda ninguna. La actividad dice qué cuenta tomó cada tramo.
 
 ## Cerrar el editor con un run en curso
 

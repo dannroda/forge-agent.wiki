@@ -17,6 +17,7 @@ One-shot gives the agent a whole goal ("a 2-player Pong with score", "a top-down
 1. Pick **One-shot** in the dock: the **One-shot** screen opens.
 2. Write the goal. The editor grows with your screen, so long goals fit.
    - **+ Reference files…** adds files for the agent to follow: a design document (GDD), concept art, a level sketch… You can also drop them on the form from the FileSystem dock. The agent reads them before writing the spec, and the QA evaluator checks the game against them; where they disagree with the goal, the goal wins. Files from inside the project are read where they are; the rest are copied into the run's folder (`refs/`, up to 50 MB each).
+   - **From the board…** (in a project organized with [Scope Compass](Settings#scope-compass)) starts from a task or a milestone of the board: pick one of the open ones (type to filter) and its title and description become the goal, which you can still edit. The agent reads it with its steps, decisions and referenced documents before writing the spec, moves it to doing, adds its plan as the task's steps and checks them as it goes, links the spec to it, and at the end fills in its test and notes and moves it to review. With a milestone, it does that for each of its open tasks it works on. If the task has an `agent:<name>` tag or an assignee, it picks the run's agent: a name that matches your agents (the agent, its family like `claude` or `codex`, the account or its email, as in `agent:codex work`) selects it on the right, which you can still change; one that matches none leaves the agent as it was and says so under the chip. With **Other agents for the spec and QA**, the spec's agent only reads the task, and the builder keeps it up to date. The ✕ on the chip drops it.
 3. Review the budgets (time, tokens, playtests) and the options:
    - **Create a git checkpoint before each One-shot task**: one commit per task on an agent branch;
    - **Review the spec before building**: the agent writes the spec first and waits for you.
@@ -72,7 +73,7 @@ The agent that builds tends to be lenient with its own work, so the harness does
 
 ## Guiding the agent
 
-Each run opens its own tab in the dock, **One-shot · <goal>**, with the agent and account of the tab you launched it from. Whatever you write in that tab's chat goes to the run's agent, with the images and files you attached; the other tabs stay normal chats. The run's tab can't be closed while the run is going; once it ends, it stays as a regular session you can read or close. If the agent is in the middle of a turn, the message waits:
+Each run opens its own tab in the dock, **One-shot · <goal>**, with the agent, account and model you picked in the form. The form starts with those of the active dock tab. **Model** offers the one remembered for One-shot and the ones you already used with that agent (or the agent's full list, if a tab has a session open with it), and the one you pick is remembered for One-shot. With **Other agents for the spec and QA**, the spec and the QA rounds can use another agent, account or model: another agent for the spec only writes it, and the builder starts a new session from it; another agent or account for QA evaluates in its own process, and the builder's session is resumed afterwards. Whatever you write in that tab's chat goes to the run's agent, with the images and files you attached; the other tabs stay normal chats. The run's tab can't be closed while the run is going; once it ends, it stays as a regular session you can read or close. If the agent is in the middle of a turn, the message waits:
 
 - the activity shows **guide · queued: …** and the chat says so;
 - when the turn ends it's sent, and the activity shows **guide · sent: …**.
@@ -124,12 +125,20 @@ The thresholds apply to the fullest window that limits the model in use. A model
 
 ### Switching accounts
 
-If you have another account, you don't have to wait for the reset. Open **Switch account** in the top bar:
+If you have another account, you don't have to wait for the reset. Open **Switch account** in the top bar. It lists the accounts and agents you set up in **Settings** and in the dock's agent menu, with the one in use marked and the last quota seen for each (**62 % used**, **exhausted, resets in 2 h**):
 
+- **another account of the same agent**: the harness restarts the agent with that account and resumes **the same session** (`session/load`), so the agent keeps its context. For Claude Code it first copies the session to that account's folder;
+- **another agent** (under **Another agent (new session)**): it asks first, because that agent can't load this conversation. The run continues in a new session with the plan summary;
 - **Sign in with another account · <method>** runs the agent's login from the editor. When it finishes, the run continues;
 - **I already signed in with another account (in a terminal)**: for when you did it yourself (`claude`, then `/login`).
 
-Either way the harness restarts the agent so it picks up the new credentials, forgets the old account's quota and resumes **the same session** (`session/load`): the agent keeps its context.
+Every switch forgets the old account's quota. If the agent can't load the session with the new account, the run continues in a new session with the plan summary.
+
+Outside a One-shot, the dock shows the same **Switch account** button next to the quota ring when you hit the limit.
+
+#### Reserve accounts
+
+To spread a long run across several subscriptions, turn on **Settings → Plan quota → When an account runs out, continue the One-shot with the next account of the same agent**. When the run reaches the pause threshold or the plan limit, it doesn't pause: it switches by itself to the next account of the same agent, in the order of the dock's agent menu, and resumes the same session. It skips accounts that are still exhausted or at the threshold. The run only pauses when none is left. The activity says which account took each stretch.
 
 ## Closing the editor mid-run
 
