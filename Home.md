@@ -1,10 +1,10 @@
-<img src="https://raw.githubusercontent.com/dannroda/forge-agent/main/docs/images/logo.svg" alt="" width="96">
+<img src="https://raw.githubusercontent.com/dannroda/forge-agent/main/docs/design/branding/logos/forge_agent_tile.svg" alt="ForgeAgent" width="96">
 
-# Godot Agent Harness wiki
+# ForgeAgent wiki
 
 **English** · [Español](Inicio)
 
-Godot Agent Harness puts a coding agent inside the Godot editor. The agent runs as a separate process. Claude Code and Google Antigravity (through its CLI, `agy acp`) are the supported agents, tested on Linux with each release; any other ACP agent can be added but isn't verified, and neither are macOS and Windows yet. GDScript and C# projects both work. The harness talks to it, shows the conversation in a dock, and gives it editor tools: it reads scenes, edits nodes with undo, runs the game and looks at frames. Every change goes through the editor and through a permission policy.
+ForgeAgent puts a coding agent inside the Godot editor. The agent runs as a separate process. Claude Code and Google Antigravity (through its CLI, `agy acp`) are the supported agents, tested on Linux with each release; any other ACP agent can be added but isn't verified, and neither are macOS and Windows yet. GDScript and C# projects both work. ForgeAgent talks to it, shows the conversation in a dock, and gives it editor tools: it reads scenes, edits nodes with undo, runs the game and looks at frames. Every change goes through the editor and through a permission policy.
 
 ## Pages
 
@@ -22,7 +22,7 @@ Godot Agent Harness puts a coding agent inside the Godot editor. The agent runs 
 
 ## Ground rules
 
-- The harness never merges, and never pushes on its own: the one exception is the optional [Push and open a PR](Review#comments-from-a-github-pull-request), off by default, and its variant that keeps pushing fixes to that pull request. One-shot works on its own branch, and you decide what to merge.
+- ForgeAgent never merges, and never pushes on its own: the one exception is the optional [Push and open a PR](Review#comments-from-a-github-pull-request), off by default, and its variant that keeps pushing fixes to that pull request. One-shot works on its own branch, and you decide what to merge.
 - It never stores API keys: profiles reference environment variables by name.
 - It never reads the agent's credentials. From its configuration it reads only what it needs: for example the email Claude Code keeps there, to label accounts in the agent menu.
 - The MCP server listens only on `127.0.0.1`, with a token that changes on every start.
